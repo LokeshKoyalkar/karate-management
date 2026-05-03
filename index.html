@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>JSSK Pro System</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0a0a0a, #1a0000);
+      color: white;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: #000;
+      height: maximum(100%, 100%);
+      padding: 20px;
+      border-right: 1px solid #ff1a1a;
+    }
+
+    .sidebar h2 {
+      color: #ff1a1a;
+      text-align: center;
+    }
+
+    .sidebar button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid #ff1a1a;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sidebar button:hover {
+      background: #ff1a1a;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #ff3333;
+    }
+
+    /* Glass cards */
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 6px;
+      border: none;
+      width: 180px;
+    }
+
+    button.action {
+      background: #ff1a1a;
+      border: none;
+      padding: 10px 15px;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .student-card {
+      padding: 15px;
+      margin: 10px 0;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      border-left: 4px solid #ff1a1a;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background: rgba(0,0,0,0.85);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      padding: 10px;
+    }
+
+    /* E-ID CARD */
+    .id-card {
+      width: 320px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #000, #330000);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(255,0,0,0.4);
+    }
+
+    .id-card h3 {
+      margin: 0;
+      color: #ff3333;
+    }
+
+    .id-card .name {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .id-card .id {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .id-card .belt {
+      margin-top: 10px;
+      font-weight: bold;
+      color: gold;
+    }
+
+    /* Responsive (iPhone + mobile) */
+    @media(max-width: 768px) {
+
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        display: flex;
+        justify-content: space-around;
+      }
+
+      .sidebar h2 {
+        display: none;
+      }
+
+      input {
+        width: 100%;
+      }
+
+      .id-card {
+        width: 100%;
+      }
+    }
+    
+
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <div class="sidebar">
+    <h2>🥋 JSSK</h2>
+    <button onclick="loadStudents()">Students</button>
+  </div>
+
+  <div class="main">
+
+    <h1>Dashboard</h1>
+
+    <div class="glass">
+      <h3>Add Student</h3>
+
+      <input id="name" placeholder="Name">
+      <input id="dob" type="date">
+      <input id="phone" placeholder="Phone">
+
+      <input id="parent_name" placeholder="Parent Name">
+      <input id="parent_phone" placeholder="Parent Phone">
+      <select id="belt">
+  <option value="">Select Belt</option>
+  <option value="White">White</option>
+  <option value="Yellow">Yellow</option>
+  <option value="Orange">Orange</option>
+  <option value="Green">Green</option>
+  <option value="Purple 2">Purple 2</option>
+  <option value="Purple 1">Purple 1</option>
+  <option value="Brown 3">Brown 3</option>
+  <option value="Brown 2">Brown 2</option>
+  <option value="Brown 1">Brown 1</option>
+  <option value="Black">Black</option>
+</select>
+
+      <br><br>
+      <button class="action" onclick="addStudent()">Add Student</button>
+    </div>
+
+    <div class="glass">
+      <h3>Students</h3>
+      <div id="studentList"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div>
+    <div id="card"></div>
+    <br>
+    <button onclick="downloadCard()">Download</button>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+
+function addStudent() {
+  fetch("http://localhost:5000/add-student", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: document.getElementById("name").value,
+      dob: document.getElementById("dob").value,
+      phone: document.getElementById("phone").value,
+      parent_name: document.getElementById("parent_name").value,
+      parent_phone: document.getElementById("parent_phone").value,
+      belt: document.getElementById("belt").value
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert("Added: " + data.student_id);
+    loadStudents();
+  });
+}
+
+function loadStudents() {
+  fetch("http://localhost:5000/students")
+    .then(res => res.json())
+    .then(data => {
+      let container = document.getElementById("studentList");
+      container.innerHTML = "";
+
+      data.forEach(s => {
+        let div = document.createElement("div");
+        div.className = "student-card";
+
+        div.innerHTML = `
+          <b>${s.name}</b> (${s.student_id}) <br>
+          Belt: <span style="color:${getBeltColor(s.belt)}; font-weight:bold;">
+  ${s.belt}
+</span>
+          <button onclick='showID(${JSON.stringify(s)})'>E-ID Card</button>
+        `;
+
+        container.appendChild(div);
+      });
+    });
+}
+
+function showID(student) {
+  document.getElementById("modal").style.display = "flex";
+
+  document.getElementById("card").innerHTML = `
+    <div class="id-card" id="idCard">
+      <h3>🥋 JSSK Academy</h3>
+      <div class="name">${student.name}</div>
+      <div class="id">${student.student_id}</div>
+      <div>DOB: ${student.dob ? student.dob.split("T")[0] : ""}</div>
+      <p style="color:${getBeltColor(student.belt)}; font-weight:bold;">
+  ${student.belt}
+</p>
+    </div>
+  `;
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+function downloadCard() {
+  html2canvas(document.getElementById("idCard")).then(canvas => {
+    let link = document.createElement("a");
+    link.download = "JSSK-id.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+
+function getBeltColor(belt) {
+  switch (belt) {
+    case "White": return "black";
+    case "Yellow": return "gold";
+    case "Orange": return "orange";
+    case "Green": return "limegreen";
+    case "Purple 2": return "violet";
+    case "Purple 1": return "purple";
+    case "Brown 3": return "#8B4513";
+    case "Brown 2": return "#A0522D";
+    case "Brown 1": return "#5C4033";
+    case "Black": return "black";
+    default: return "white";
+  }
+}
+
+</script>
+
+</body>
+</html>
